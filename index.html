@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Command Center</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Command Center navigation">
+        <div class="brand">
+          <div class="brand-mark">CC</div>
+          <div>
+            <h1>Command Center</h1>
+          </div>
+        </div>
+
+        <nav class="nav-list utility-nav" aria-label="Main navigation" data-sortable-list="main-nav">
+          <button class="nav-item is-active" data-view="dashboard" data-nav-default="true" data-sort-key="dashboard">
+            <span class="nav-icon">⌂</span>
+            Dashboard
+          </button>
+          <button class="nav-item" data-view="brief" data-sort-key="brief">
+            <span class="nav-icon">✦</span>
+            Daily Brief
+          </button>
+          <button class="nav-item" data-view="dashboard" data-nav-default="tasks" data-sort-key="tasks">
+            <span class="nav-icon">✓</span>
+            Tasks
+          </button>
+          <button class="nav-item" data-view="people" data-sort-key="people">
+            <span class="nav-icon">◌</span>
+            People
+          </button>
+          <button class="nav-item" data-view="integrations" data-sort-key="integrations">
+            <span class="nav-icon">▣</span>
+            Google Hub
+          </button>
+        </nav>
+
+        <div class="company-filter">
+          <div class="panel-label">Companies</div>
+          <div id="companyFilters" class="company-filter-list" data-sortable-list="companies"></div>
+        </div>
+
+        <div class="sidebar-section" data-sortable-list="private">
+          <div class="panel-label">My work</div>
+          <button class="sidebar-row" type="button" data-board-filter="All" data-sort-key="my-tasks"><span class="nav-icon">✓</span> My Tasks</button>
+          <button class="sidebar-row" type="button" data-board-filter="Waiting" data-sort-key="waiting"><span class="nav-icon">◷</span> Waiting on Someone</button>
+          <button class="sidebar-row" type="button" data-search-filter="Completed" data-sort-key="completed"><span class="nav-icon">●</span> Completed</button>
+        </div>
+
+        <div class="account-area">
+          <button class="account-card" type="button" data-notice="Settings are not part of Phase 1 yet.">
+            <span class="account-avatar">OM</span>
+            <span>
+              <strong>Olajahwon Michael</strong>
+              <small>Account</small>
+            </span>
+          </button>
+          <button class="sidebar-row settings-row" type="button" data-notice="Settings are not part of Phase 1 yet.">
+            <span class="nav-icon">⚙</span>
+            Settings
+          </button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div class="page-title-group">
+            <p class="eyebrow" id="todayLabel">Today</p>
+            <h2 id="viewTitle">Command Center</h2>
+          </div>
+          <div class="topbar-actions">
+            <label class="search-box">
+              <span>Search</span>
+              <input id="searchInput" type="search" placeholder="Tasks, people, source..." />
+            </label>
+            <button class="primary-action" id="quickAddTop" type="button">+ Task</button>
+          </div>
+        </header>
+
+        <nav class="page-tabs" aria-label="Command Center tabs">
+          <button class="page-tab is-active" type="button" data-tab-view="dashboard" data-board-filter="All">▦ Company tasks</button>
+          <button class="page-tab" type="button" data-tab-view="dashboard" data-board-filter="All">✓ My tasks</button>
+          <button class="page-tab" type="button" data-tab-view="dashboard" data-board-filter="Waiting">◷ Waiting on Someone</button>
+          <button class="page-tab" type="button" data-tab-view="brief">✦ Daily Brief</button>
+          <button class="page-tab" type="button" data-tab-view="timeline">↔ Timeline</button>
+          <button class="page-tab page-tab-add" type="button" data-open-task="+">+</button>
+        </nav>
+        <p class="action-notice" id="actionNotice" role="status" aria-live="polite"></p>
+
+        <section class="view is-visible" id="dashboardView">
+          <section class="section-header">
+            <div>
+              <p class="panel-label">Main task board</p>
+              <h3>Company tasks</h3>
+            </div>
+            <div class="board-tools" role="group" aria-label="Board filters">
+              <button class="chip is-active" data-priority-filter="All">All</button>
+              <button class="chip" data-priority-filter="Urgent">Urgent</button>
+              <button class="chip" data-priority-filter="High">High</button>
+              <button class="chip" data-priority-filter="Waiting">Waiting</button>
+            </div>
+          </section>
+
+          <section class="board" id="taskBoard" aria-label="Kanban board"></section>
+
+          <section class="overview-band" aria-label="Today overview">
+            <article class="metric">
+              <span class="metric-label">Open</span>
+              <strong id="openCount">0</strong>
+            </article>
+            <article class="metric">
+              <span class="metric-label">Urgent</span>
+              <strong id="urgentCount">0</strong>
+            </article>
+            <article class="metric">
+              <span class="metric-label">Waiting</span>
+              <strong id="waitingCount">0</strong>
+            </article>
+            <article class="metric">
+              <span class="metric-label">Due today</span>
+              <strong id="todayCount">0</strong>
+            </article>
+            <article class="metric">
+              <span class="metric-label">Overdue</span>
+              <strong id="overdueCount">0</strong>
+            </article>
+          </section>
+
+          <section class="snapshots">
+            <div class="section-header">
+              <div>
+                <p class="panel-label">Company snapshots</p>
+                <h3>Where attention is needed</h3>
+              </div>
+            </div>
+            <div class="snapshot-grid" id="companySnapshots"></div>
+          </section>
+        </section>
+
+        <section class="view" id="briefView">
+          <div class="brief-layout">
+            <section class="brief-column">
+              <div class="section-header">
+                <div>
+                  <p class="panel-label">Daily brief</p>
+                  <h3>Today at a glance</h3>
+                </div>
+              </div>
+              <div id="dailyBrief" class="brief-list"></div>
+            </section>
+            <section class="brief-column">
+              <div class="section-header">
+                <div>
+                  <p class="panel-label">AI focus</p>
+                  <h3>Recommended next moves</h3>
+                </div>
+              </div>
+              <div id="focusList" class="focus-list"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" id="peopleView">
+          <section class="section-header">
+            <div>
+              <p class="panel-label">People tracking</p>
+              <h3>Follow-ups by person</h3>
+            </div>
+          </section>
+          <div class="people-grid" id="peopleGrid"></div>
+        </section>
+
+        <section class="view" id="timelineView">
+          <section class="section-header">
+            <div>
+              <p class="panel-label">Timeline</p>
+              <h3>Task dates</h3>
+            </div>
+          </section>
+          <div class="timeline-layout" id="timelineViewContent"></div>
+        </section>
+
+        <section class="view" id="integrationsView">
+          <section class="section-header">
+            <div>
+              <p class="panel-label">Integration readiness</p>
+              <h3>Gmail, Calendar, Drive, and AI</h3>
+            </div>
+          </section>
+          <div class="integration-grid" id="integrationGrid"></div>
+        </section>
+      </main>
+    </div>
+
+    <button class="floating-add" id="quickAddFloating" type="button" aria-label="Quick add task">+</button>
+
+    <dialog class="task-dialog" id="taskDialog">
+      <form method="dialog" id="taskForm">
+        <div class="dialog-header">
+          <div>
+            <p class="panel-label">Quick add</p>
+            <h3 id="dialogTitle">New task</h3>
+          </div>
+          <button class="icon-button" value="cancel" type="button" id="closeDialog" aria-label="Close">x</button>
+        </div>
+
+        <input type="hidden" id="taskId" />
+        <div class="form-grid">
+          <label class="field field-wide">
+            <span>Title</span>
+            <input id="taskTitle" required maxlength="120" placeholder="Add a clear next action" />
+          </label>
+
+          <label class="field field-wide">
+            <span>Task notes</span>
+            <textarea id="taskNotes" rows="6" placeholder="Capture call notes, decisions, next steps, links, or context for this task"></textarea>
+          </label>
+
+          <label class="field">
+            <span>Company</span>
+            <select id="taskCompany"></select>
+          </label>
+
+          <label class="field">
+            <span>Status</span>
+            <select id="taskStatus"></select>
+          </label>
+
+          <label class="field">
+            <span>Priority</span>
+            <select id="taskPriority"></select>
+          </label>
+
+          <label class="field">
+            <span>Due date</span>
+            <input id="taskDueDate" type="date" />
+          </label>
+
+          <label class="field">
+            <span>Person</span>
+            <input id="taskPerson" list="peopleOptions" placeholder="Who is tied to this?" />
+            <datalist id="peopleOptions"></datalist>
+          </label>
+
+          <label class="field">
+            <span>Source</span>
+            <select id="taskSource">
+              <option>Manual</option>
+              <option>Gmail</option>
+              <option>Calendar</option>
+              <option>Drive</option>
+              <option>AI suggestion</option>
+              <option>Phone call</option>
+              <option>Meeting</option>
+            </select>
+          </label>
+
+          <label class="field field-wide">
+            <span>AI summary</span>
+            <input id="taskSummary" placeholder="Short summary or leave blank for a generated-style summary" />
+          </label>
+
+          <label class="field">
+            <span>Linked email</span>
+            <input id="taskEmail" type="url" placeholder="https://mail.google.com/..." />
+          </label>
+
+          <label class="field">
+            <span>Linked calendar event</span>
+            <input id="taskCalendar" type="url" placeholder="Calendar event URL" />
+          </label>
+
+          <label class="field">
+            <span>Linked Drive file</span>
+            <input id="taskDrive" type="url" placeholder="Drive file URL" />
+          </label>
+
+          <label class="field">
+            <span>Attachment note</span>
+            <input id="taskAttachment" placeholder="Filename or reminder" />
+          </label>
+        </div>
+
+        <div class="dialog-actions">
+          <button class="secondary-action danger" id="deleteTask" type="button">Delete</button>
+          <span class="dialog-spacer"></span>
+          <button class="secondary-action" value="cancel" type="button" id="cancelTask">Cancel</button>
+          <button class="primary-action" id="saveTask" value="default" type="submit">Save task</button>
+        </div>
+      </form>
+    </dialog>
+
+    <aside class="assistant-panel" id="assistantPanel" aria-label="Command Center assistant" aria-hidden="true">
+      <header class="assistant-header">
+        <div>
+          <p class="panel-label">Assistant</p>
+          <h3>Command Center Copilot</h3>
+        </div>
+        <button class="icon-button" id="assistantClose" type="button" aria-label="Close assistant">x</button>
+      </header>
+      <div class="assistant-messages" id="assistantMessages">
+        <div class="assistant-message assistant-message-bot">
+          I can help draft task changes here. Try “add Apex task follow up on cash offer lead tomorrow” or “find Chase”.
+        </div>
+      </div>
+      <div class="assistant-suggestions" aria-label="Assistant suggestions">
+        <button type="button" data-assistant-prompt="add Apex task prepare daily follow-up list tomorrow">Add Apex follow-up</button>
+        <button type="button" data-assistant-prompt="find waiting">Find waiting tasks</button>
+        <button type="button" data-assistant-prompt="show urgent">Show urgent</button>
+      </div>
+      <form class="assistant-form" id="assistantForm">
+        <input id="assistantInput" autocomplete="off" placeholder="Ask to add, find, or update tasks..." />
+        <button class="primary-action" type="submit">Send</button>
+      </form>
+    </aside>
+
+    <button class="assistant-toggle" id="assistantToggle" type="button" aria-label="Open Agent">Agent</button>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
